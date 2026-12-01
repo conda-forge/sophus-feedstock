@@ -1,0 +1,31 @@
+Declare defaulted move members on SO3 and SE3
+
+SO3 and SE3 declare a copy constructor but no move constructor. GCC 15
+and 16 then reject moving a std::optional<SO3d> or std::optional<SE3d>
+(or any type holding one) with "initializations for multiple members"
+of the optional's internal union, because Eigen's Quaternion has a
+user-provided move constructor. Clang accepts the same code. Declaring
+the move members as defaulted avoids the error.
+
+--- a/sophus/so3.hpp
++++ b/sophus/so3.hpp
+@@ -521,6 +521,8 @@
+   /// Copy constructor
+   ///
+   SOPHUS_FUNC SO3(SO3 const& other) = default;
++  SOPHUS_FUNC SO3(SO3&& other) = default;
++  SOPHUS_FUNC SO3& operator=(SO3&& other) = default;
+
+   /// Copy-like constructor from OtherDerived.
+   ///
+--- a/sophus/se3.hpp
++++ b/sophus/se3.hpp
+@@ -467,6 +467,8 @@
+   /// Copy constructor
+   ///
+   SOPHUS_FUNC SE3(SE3 const& other) = default;
++  SOPHUS_FUNC SE3(SE3&& other) = default;
++  SOPHUS_FUNC SE3& operator=(SE3&& other) = default;
+
+   /// Copy-like constructor from OtherDerived.
+   ///
